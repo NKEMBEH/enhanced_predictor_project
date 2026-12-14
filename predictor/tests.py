@@ -8,15 +8,15 @@ class PageTests(TestCase):
     """Check that the main pages open without errors."""
 
     def test_home_page_loads(self):
-        response = self.client.get(reverse('predictor:home'))
+        response = self.client.get(reverse('predictor:home'), secure=True)
         self.assertEqual(response.status_code, 200)
 
     def test_single_prediction_page_loads(self):
-        response = self.client.get(reverse('predictor:single_prediction'))
+        response = self.client.get(reverse('predictor:single_prediction'), secure=True)
         self.assertEqual(response.status_code, 200)
 
     def test_batch_prediction_page_loads(self):
-        response = self.client.get(reverse('predictor:batch_prediction'))
+        response = self.client.get(reverse('predictor:batch_prediction'), secure=True)
         self.assertEqual(response.status_code, 200)
 
 
