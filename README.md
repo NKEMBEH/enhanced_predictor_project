@@ -45,19 +45,26 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-4. **Run migrations**
+4. **Turn on development mode**
+
+For local use, set `DEBUG=True` (this also gives the app a temporary secret key):
+```bash
+export DEBUG=True        # On Windows (PowerShell): $env:DEBUG="True"
+```
+
+5. **Run migrations**
 ```bash
 python manage.py migrate
 ```
 
-5. **Start the development server**
+6. **Start the development server**
 ```bash
 python manage.py runserver
 ```
 
 Visit `http://localhost:8000` in your browser.
 
-6. **Run the tests** (optional)
+7. **Run the tests** (optional)
 ```bash
 python manage.py test predictor
 ```
@@ -88,7 +95,7 @@ enhanced_predictor_project/
 │   ├── forms.py
 │   ├── urls.py
 │   ├── templates/
-│   └── ml_model/          # ML assets and training data
+│   └── ml_model/          # Saved model, scaler, label encoder, LIME answer counts
 ├── templates/             # Base templates
 ├── manage.py
 ├── requirements.txt

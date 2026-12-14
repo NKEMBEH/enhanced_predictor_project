@@ -1,0 +1,254 @@
+{
+ "description": "Per-question answer counts from the training data (no individual rows). Used only to set up the LIME explainer.",
+ "n_rows": 1170,
+ "feature_value_counts": {
+  "Gender": {
+   "1": 579,
+   "2": 591
+  },
+  "Age_Group": {
+   "1": 500,
+   "2": 327,
+   "3": 215,
+   "4": 128
+  },
+  "Level_of_Education": {
+   "1": 16,
+   "2": 148,
+   "3": 115,
+   "4": 107,
+   "5": 187,
+   "6": 47,
+   "7": 73,
+   "8": 77,
+   "9": 400
+  },
+  "Current_Living_Situation": {
+   "1": 667,
+   "2": 133,
+   "3": 46,
+   "4": 150,
+   "5": 174
+  },
+  "parent_marital_status": {
+   "1": 782,
+   "2": 27,
+   "3": 95,
+   "4": 53,
+   "5": 213
+  },
+  "Initial_Smoking_age": {
+   "1": 30,
+   "2": 41,
+   "3": 60,
+   "4": 21,
+   "5": 1018
+  },
+  "Smoking_Initiation_Reason": {
+   "1": 34,
+   "2": 9,
+   "3": 40,
+   "4": 18,
+   "5": 778,
+   "6": 291
+  },
+  "Current_smoking_Reason": {
+   "1": 43,
+   "2": 9,
+   "3": 18,
+   "4": 29,
+   "5": 13,
+   "6": 21,
+   "7": 1026,
+   "8": 11
+  },
+  "Initial_Alcohol_Age": {
+   "1": 245,
+   "2": 228,
+   "3": 237,
+   "4": 90,
+   "5": 370
+  },
+  "Alcohol_Initiation_Reasons": {
+   "1": 37,
+   "2": 96,
+   "3": 80,
+   "4": 111,
+   "5": 289,
+   "6": 438,
+   "7": 119
+  },
+  "Current_Alcohol_Reasons": {
+   "1": 49,
+   "2": 133,
+   "3": 24,
+   "4": 142,
+   "5": 53,
+   "6": 70,
+   "7": 385,
+   "8": 314
+  },
+  "Head_of_sedative": {
+   "1": 725,
+   "2": 445
+  },
+  "Head_of_marijuana": {
+   "1": 917,
+   "2": 253
+  },
+  "Head_of_thai": {
+   "1": 717,
+   "2": 453
+  },
+  "Head_of_Ecstasy": {
+   "1": 242,
+   "2": 928
+  },
+  "Head_of_LSD": {
+   "1": 124,
+   "2": 1046
+  },
+  "Head_of_Crack": {
+   "1": 281,
+   "2": 889
+  },
+  "Head_of_Cocaine": {
+   "1": 964,
+   "2": 205,
+   "12": 1
+  },
+  "Head_of_Heroine": {
+   "1": 602,
+   "2": 568
+  },
+  "Head_of_D25": {
+   "1": 135,
+   "2": 1035
+  },
+  "Head_of_Chicha": {
+   "1": 996,
+   "2": 174
+  },
+  "Head_of_Soukouda": {
+   "1": 502,
+   "2": 668
+  },
+  "Product_Consumption_Count_Marijuana": {
+   "1": 1049,
+   "2": 41,
+   "3": 57,
+   "4": 23
+  },
+  "Product_Consumption_Count_Sedative": {
+   "1": 1110,
+   "2": 21,
+   "3": 36,
+   "4": 3
+  },
+  "Product_Consumption_Count_D25": {
+   "1": 1133,
+   "2": 1,
+   "3": 25,
+   "4": 11
+  },
+  "Product_Consumption_Count_Cocaine": {
+   "1": 1096,
+   "2": 20,
+   "3": 22,
+   "4": 32
+  },
+  "Product_Consumption_Count_Thai": {
+   "1": 1073,
+   "2": 24,
+   "3": 59,
+   "4": 14
+  },
+  "Product_Consumption_Count_Solvents": {
+   "1": 1115,
+   "2": 26,
+   "3": 21,
+   "4": 8
+  },
+  "Product_Consumption_Count_Tramol": {
+   "1": 1047,
+   "2": 48,
+   "3": 63,
+   "4": 12
+  },
+  "Product_Consumption_Count_Hookah": {
+   "1": 931,
+   "2": 70,
+   "3": 142,
+   "4": 27
+  },
+  "Product_Consumption_Count_Soudoudai": {
+   "1": 969,
+   "2": 49,
+   "3": 118,
+   "4": 34
+  },
+  "Initial_Consumption_Reason": {
+   "1": 32,
+   "2": 22,
+   "3": 59,
+   "4": 46,
+   "5": 622,
+   "6": 367,
+   "7": 22
+  },
+  "Current_Drug_Use_Reasons": {
+   "1": 31,
+   "2": 25,
+   "3": 22,
+   "4": 51,
+   "5": 46,
+   "6": 44,
+   "7": 819,
+   "8": 132
+  },
+  "Legal_Issues_Substance": {
+   "1": 70,
+   "2": 1100
+  },
+  "Friend_Conflict_Substance": {
+   "1": 155,
+   "2": 1015
+  },
+  "Financial_or_value_Loss_Substance": {
+   "1": 174,
+   "2": 996
+  },
+  "Parental_Conflict_Substance": {
+   "1": 140,
+   "2": 1030
+  },
+  "Emotional_Issues_Substance": {
+   "1": 130,
+   "2": 1040
+  },
+  "Teacher_Relationship_Substance": {
+   "1": 65,
+   "2": 1105
+  },
+  "Work_or_School_Performance_substance": {
+   "1": 90,
+   "2": 1080
+  },
+  "Theft_Due_Substance": {
+   "1": 79,
+   "2": 1091
+  },
+  "Hospitalization_Due_Substance": {
+   "1": 75,
+   "2": 1095
+  },
+  "Sexaul_Violence_Substance": {
+   "1": 56,
+   "2": 1114
+  },
+  "Unsafe_Sex_Substance": {
+   "1": 154,
+   "2": 1016
+  }
+ }
+}

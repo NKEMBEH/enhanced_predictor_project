@@ -52,3 +52,7 @@ db.sqlite3
 # OS
 .DS_Store
 Thumbs.db
+
+# Never commit raw survey data
+predictor/ml_model/*.csv
+*.xlsx

@@ -8,8 +8,21 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # --- Security ---
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-#e51!2qsw4gnuzkaz=snz^0w0ap9)071*ronm_f%291tclc=3y')
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+
+# The secret key must come from the environment (Render generates one).
+# For local development (DEBUG=True) a random key is used if none is set.
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        from django.core.management.utils import get_random_secret_key
+        SECRET_KEY = get_random_secret_key()
+    else:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured(
+            "SECRET_KEY environment variable is not set. "
+            "Set it, or run locally with DEBUG=True."
+        )
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 # Application definition

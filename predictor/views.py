@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect
 from django.conf import settings
 from django.http import HttpResponse
 import os
+import json
 import pandas as pd
 import joblib
 import numpy as np
@@ -211,25 +212,32 @@ MODEL_TO_FORM_KEY_MAP = {
 
 # --- LIME Explainer Initialization ---
 def get_training_data_sample_for_lime():
-    print("LIME: Attempting to load REAL training data sample for explainer.")
+    """Build the background data LIME needs, without storing any real survey rows.
+
+    All features are categorical, so LIME only uses how often each answer
+    appears for each question (plus each column's mean/std, which come from the
+    same counts). lime_feature_frequencies.json stores just those counts, and
+    each column is rebuilt from them. No row matches a real respondent.
+    """
+    print("LIME: Loading answer counts for the explainer.")
     try:
-        # 1. It defines the path to the file you just added
-        sample_path = os.path.join(settings.BASE_DIR, 'predictor', 'ml_model', 'training_data_sample.csv')
+        freq_path = os.path.join(settings.BASE_DIR, 'predictor', 'ml_model', 'lime_feature_frequencies.json')
+        with open(freq_path, encoding='utf-8') as f:
+            counts = json.load(f)['feature_value_counts']
 
-        # 2. It loads the CSV file into a Pandas DataFrame
-        training_df_sample = pd.read_csv(sample_path)
+        columns = []
+        for feature in SCALER_AND_MODEL_EXPECTED_FEATURES:
+            value_counts = counts[feature]
+            values = [int(v) for v in value_counts]
+            repeats = [int(c) for c in value_counts.values()]
+            columns.append(np.repeat(values, repeats))
 
-        # 3. It selects the correct columns in the correct order
-        training_df_sample_ordered = training_df_sample[SCALER_AND_MODEL_EXPECTED_FEATURES]
-
-        # 4. It converts the DataFrame to a NumPy array for LIME
-        numpy_sample = training_df_sample_ordered.to_numpy()
-
-        print(f"LIME: Successfully loaded real training sample with shape {numpy_sample.shape}")
+        numpy_sample = np.column_stack(columns)
+        print(f"LIME: Background data ready with shape {numpy_sample.shape}")
         return numpy_sample
 
     except Exception as e:
-        print(f"LIME ERROR: Could not load 'training_data_sample.csv'. LIME will not work. Error: {e}")
+        print(f"LIME ERROR: Could not load 'lime_feature_frequencies.json'. LIME will not work. Error: {e}")
         return None
 
 # THIS IS WHERE THE FUNCTION IS CALLED:
