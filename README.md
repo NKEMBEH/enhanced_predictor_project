@@ -12,7 +12,7 @@ An advanced AI-powered Django web application for predicting substance dependenc
 
 ## Technology Stack
 
-- **Backend**: Django 5.2.4, Python 3.11
+- **Backend**: Django 5.2, Python 3.12
 - **ML Model**: AdaBoost Classifier with scikit-learn
 - **Interpretability**: LIME (Local Interpretable Model-agnostic Explanations)
 - **Frontend**: Bootstrap 5.3.3, Font Awesome Icons
@@ -22,7 +22,7 @@ An advanced AI-powered Django web application for predicting substance dependenc
 ## Installation
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.12+
 - pip
 - Virtual environment (recommended)
 
@@ -56,6 +56,11 @@ python manage.py runserver
 ```
 
 Visit `http://localhost:8000` in your browser.
+
+6. **Run the tests** (optional)
+```bash
+python manage.py test predictor
+```
 
 ## Usage
 

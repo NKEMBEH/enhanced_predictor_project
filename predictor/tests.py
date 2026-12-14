@@ -1,3 +1,48 @@
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from . import views
+
+
+class PageTests(TestCase):
+    """Check that the main pages open without errors."""
+
+    def test_home_page_loads(self):
+        response = self.client.get(reverse('predictor:home'))
+        self.assertEqual(response.status_code, 200)
+
+    def test_single_prediction_page_loads(self):
+        response = self.client.get(reverse('predictor:single_prediction'))
+        self.assertEqual(response.status_code, 200)
+
+    def test_batch_prediction_page_loads(self):
+        response = self.client.get(reverse('predictor:batch_prediction'))
+        self.assertEqual(response.status_code, 200)
+
+
+class ModelAssetTests(TestCase):
+    """Check that the saved model files load when the app starts."""
+
+    def test_model_files_are_loaded(self):
+        self.assertIsNotNone(views.model)
+        self.assertIsNotNone(views.scaler)
+        self.assertIsNotNone(views.label_encoder)
+
+
+class PreprocessInputTests(TestCase):
+    """Check the helper that turns form answers into a model input row."""
+
+    def test_values_are_mapped_and_converted(self):
+        features = ['Current_smoking_Reason', 'Gender']
+        name_map = {'Current_smoking_Reason': 'Current_Smoking_Reason', 'Gender': 'Gender'}
+        form_data = {'Current_Smoking_Reason': '3', 'Gender': '1'}
+
+        df = views.preprocess_input(form_data, features, name_map)
+
+        self.assertEqual(list(df.columns), features)
+        self.assertEqual(df.iloc[0]['Current_smoking_Reason'], 3)
+        self.assertEqual(df.iloc[0]['Gender'], 1)
+
+    def test_missing_value_becomes_nan(self):
+        df = views.preprocess_input({}, ['Gender'], {'Gender': 'Gender'})
+        self.assertTrue(df.isnull().values.any())

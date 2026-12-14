@@ -46,7 +46,7 @@ db.sqlite3
 .env.*.local
 
 # Project specific
-ml_model/*.pkl
+# Note: the .pkl files in predictor/ml_model/ are needed by the app, so they are tracked on purpose
 *.csv.bak
 
 # OS
