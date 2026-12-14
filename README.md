@@ -111,7 +111,7 @@ enhanced_predictor_project/
 
 ## License
 
-This project is provided as-is for educational and research purposes.
+The code is released under the [MIT License](LICENSE). The trained model files are for educational and research purposes; the original survey data is not included.
 
 ## Author
 
