@@ -382,6 +382,10 @@ def single_prediction_view(request):
                                         labels=(pred_idx,)
                                     )
                                     lime_list = exp.as_list(label=pred_idx)
+                                    # Raw LIME weights are often tiny (e.g. 0.00001), so also give each
+                                    # feature's share of the total influence, in percent, for display.
+                                    total_weight = sum(abs(w) for _, w in lime_list) or 1.0
+                                    lime_list = [(f, w, 100.0 * abs(w) / total_weight) for f, w in lime_list]
                                     print(f"LIME: explanation list length = {len(lime_list)}, content = {lime_list}")
                                     print("--- LIME Explanation generated successfully. ---")
                                 except Exception as e_lime:

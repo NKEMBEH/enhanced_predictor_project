@@ -46,3 +46,29 @@ class PreprocessInputTests(TestCase):
     def test_missing_value_becomes_nan(self):
         df = views.preprocess_input({}, ['Gender'], {'Gender': 'Gender'})
         self.assertTrue(df.isnull().values.any())
+
+
+class SinglePredictionFlowTests(TestCase):
+    """Fill in all 4 steps of the form and check the prediction and LIME explanation."""
+
+    def test_full_form_gives_prediction_and_explanation(self):
+        url = reverse('predictor:single_prediction')
+        response = None
+        for step, (_, form_class, _) in enumerate(views.FORMS):
+            data = {'current_step': step}
+            for name, field in form_class().fields.items():
+                choices = [value for value, _ in getattr(field, 'choices', []) if value not in ('', None)]
+                data[name] = choices[0] if choices else '1'
+            if step == len(views.FORMS) - 1:
+                data['get_prediction'] = '1'
+            response = self.client.post(url, data, secure=True)
+            self.assertIn(response.status_code, (200, 302))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context['error_message'])
+        self.assertTrue(response.context['prediction_result_text'])
+
+        explanation = response.context['lime_explanation_list']
+        self.assertEqual(len(explanation), 10)
+        total_share = sum(share for _, _, share in explanation)
+        self.assertAlmostEqual(total_share, 100.0, places=6)

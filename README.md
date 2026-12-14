@@ -1,12 +1,25 @@
 # Enhanced Substance Dependency Predictor
 
+[![Tests](https://github.com/NKEMBEH/enhanced_predictor_project/actions/workflows/tests.yml/badge.svg)](https://github.com/NKEMBEH/enhanced_predictor_project/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 An advanced AI-powered Django web application for predicting substance dependency based on behavioral and demographic factors using machine learning.
+
+![Home page](docs/screenshots/home.png)
+
+## Screenshots
+
+| Single prediction with LIME explanation | Batch prediction charts |
+|---|---|
+| ![Single prediction](docs/screenshots/single_prediction_lime.png) | ![Batch charts](docs/screenshots/batch_charts.png) |
+
+*The batch screenshot uses randomly generated demo data, not real survey answers.*
 
 ## Features
 
 - **Single Prediction**: Get instant predictions for individuals with multi-step forms
 - **Batch Prediction**: Upload and analyze multiple records at once with Excel support
-- **LIME Explainability**: Understand model predictions with feature importance analysis
+- **LIME Explainability**: See which answers pushed the prediction up or down, and their share of the total influence
 - **Visualizations**: Interactive charts and analytics for batch predictions
 - **Secure & Professional UI**: Modern, responsive design with gradient aesthetics
 
