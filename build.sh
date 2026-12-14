@@ -16,7 +16,7 @@ pip install --prefer-binary \
 # This makes it use the scipy 1.16.0 already installed above instead of
 # trying to compile scipy 1.15.x from source (which needs gfortran, not
 # available on Render free tier).
-pip install --no-build-isolation --prefer-binary "scikit-learn>=1.6.0,<2.0"
+pip install --no-build-isolation --prefer-binary "scikit-learn==1.6.1"
 
 # Step 4: Install all remaining packages (already-installed ones are skipped)
 pip install --prefer-binary -r requirements.txt

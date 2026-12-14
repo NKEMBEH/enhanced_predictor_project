@@ -220,14 +220,14 @@
                             </h5>
 
                             {% if lime_explanation_list %}
-                                <p class="text-muted mb-3">Top features influencing this prediction:</p>
-                                {% for feature, weight in lime_explanation_list %}
+                                <p class="text-muted mb-3">Top features influencing this prediction (share of total influence):</p>
+                                {% for feature, weight, share in lime_explanation_list %}
                                     <div class="feature-importance">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span class="feature-name">{{ feature|truncatechars:55 }}</span>
-                                            <span class="feature-weight {% if weight > 0 %}positive-weight{% else %}negative-weight{% endif %}">
+                                            <span class="feature-weight {% if weight > 0 %}positive-weight{% else %}negative-weight{% endif %}" title="LIME weight: {{ weight|stringformat:'.2e' }}">
                                                 {% if weight > 0 %}<i class="fas fa-arrow-up"></i>{% else %}<i class="fas fa-arrow-down"></i>{% endif %}
-                                                {{ weight|floatformat:4 }}
+                                                {{ share|floatformat:1 }}%
                                             </span>
                                         </div>
                                     </div>

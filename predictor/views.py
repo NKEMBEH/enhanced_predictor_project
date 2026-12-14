@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect
 from django.conf import settings
 from django.http import HttpResponse
 import os
+import json
 import pandas as pd
 import joblib
 import numpy as np
@@ -61,7 +62,6 @@ else:
     print("WARNING: Some ML assets failed to load. Predictions will not work.")
 
 
-
 ALL_CHOICES_MAP = {
     'Gender': GENDER_CHOICES,
     'Age_Group': AGE_GROUP_CHOICES,
@@ -108,8 +108,6 @@ ALL_CHOICES_MAP = {
     'Sexual_Violence_Substance': YES_NO_CHOICES,
     'Unsafe_Sex_Substance': YES_NO_CHOICES
 }
-
-
 
 
 # # --- MODEL_EXPECTED_FEATURES (Source of Truth from Error Logs) ---
@@ -162,59 +160,6 @@ SCALER_AND_MODEL_EXPECTED_FEATURES = [
 ]
 
 
-
-
-
-
-
-
-# # predictor/views.py
-
-# # --- FEATURE NAME DEFINITIONS AND MAPPINGS (DEFINITIVE VERSION) ---
-
-# # THESE ARE THE MESSY NAMES YOUR SCALER/MODEL WERE TRAINED ON (GROUND TRUTH)
-# SCALER_AND_MODEL_EXPECTED_FEATURES = [
-#     'Gender', 'Age_Group', 'Level of Education', 'Current_Living_Situation',
-#     'parent_marital_status', 'Initial_Smoking_age', 'Smoking_Initiation_Reason',
-#     'Current_smooking_Reason', # Messy name
-#     'Initial_Alcohol_Age', 'Alcohol_Initiation_Reasons', 'Current_Alcohol_Reasons',
-#     'Head_of_sedative', 'Head_of_marijuana', 'Head_of_thai', 'Head_of_Ecstasy',
-#     'Head_of_LSD', 'Head_of_Crack', 'Head_of_Cocaine', 'Head_of_Heroine',
-#     'Head_of_D25', 'Head_of_Chicha', 'Head_of_Soukouda',
-#     'Product_Consumption_Count_Marijuana', 'Product_Consumption_Count_Sedative',
-#     'Product_Consumption_Count_D25', 'Product_Consumption_Count_Cocaine',
-#     'Product_Consumption_Count_Thai', 'Product_Consumption_Count_Solvents',
-#     'Product_Consumption_Count_Tramol', 'Product_Consumption_Count_Hookah',
-#     'Product_Consumption_Count_Soudoudai', 'Initial_Consumption_Reason',
-#     'Current_Drug_Use_Reasons', 'Legal_Issues_Substance', 'Friend_Conflict_Substance',
-#     'Financial_or_valuve_Loss_Substance', # Messy name
-#     'Parental_Conflict_Substance', 'Emotional_Issues_Substance',
-#     'Teacher_Relationship_Substance',
-#     'Work_or_School_Performance_substance', # Messy name
-#     'Theft_Due_Substance', 'Hospitalization_Due_Substance',
-#     'Sexaul_violence_Substance', # Messy name
-#     'Unsafe_Sex_Substance'
-# ]
-
-# # THIS IS THE TRANSLATION DICTIONARY
-# # Key: Messy name the model expects. Value: Clean name your form provides.
-# # (This assumes your forms.py has the clean, corrected names)
-# MODEL_TO_FORM_KEY_MAP = {
-#     'Current_smooking_Reason': 'Current_Smoking_Reason',
-#     'Financial_or_valuve_Loss_Substance': 'Financial_or_Value_Loss_Substance',
-#     'Sexaul_violence_Substance': 'Sexual_Violence_Substance',
-#     'Work_or_School_Performance_substance': 'Work_or_School_Performance_Substance',
-#     'Level of Education': 'Level_of_Education',
-#     **{f: f for f in SCALER_AND_MODEL_EXPECTED_FEATURES if f not in [
-#         'Current_smooking_Reason', 'Financial_or_valuve_Loss_Substance',
-#         'Sexaul_violence_Substance', 'Work_or_School_Performance_substance',
-#         'Level of Education'
-#     ]}
-# }
-
-
-
-
 # --- MODEL_TO_FORM_KEY_MAP (The Translation Layer) ---
 # Key: Messy name the model expects (from CSV). Value: Clean name your form provides.
 MODEL_TO_FORM_KEY_MAP = {
@@ -265,31 +210,34 @@ MODEL_TO_FORM_KEY_MAP = {
 }
 
 
-
-
-
-
 # --- LIME Explainer Initialization ---
 def get_training_data_sample_for_lime():
-    print("LIME: Attempting to load REAL training data sample for explainer.")
+    """Build the background data LIME needs, without storing any real survey rows.
+
+    All features are categorical, so LIME only uses how often each answer
+    appears for each question (plus each column's mean/std, which come from the
+    same counts). lime_feature_frequencies.json stores just those counts, and
+    each column is rebuilt from them. No row matches a real respondent.
+    """
+    print("LIME: Loading answer counts for the explainer.")
     try:
-        # 1. It defines the path to the file you just added
-        sample_path = os.path.join(settings.BASE_DIR, 'predictor', 'ml_model', 'training_data_sample.csv')
+        freq_path = os.path.join(settings.BASE_DIR, 'predictor', 'ml_model', 'lime_feature_frequencies.json')
+        with open(freq_path, encoding='utf-8') as f:
+            counts = json.load(f)['feature_value_counts']
 
-        # 2. It loads the CSV file into a Pandas DataFrame
-        training_df_sample = pd.read_csv(sample_path)
+        columns = []
+        for feature in SCALER_AND_MODEL_EXPECTED_FEATURES:
+            value_counts = counts[feature]
+            values = [int(v) for v in value_counts]
+            repeats = [int(c) for c in value_counts.values()]
+            columns.append(np.repeat(values, repeats))
 
-        # 3. It selects the correct columns in the correct order
-        training_df_sample_ordered = training_df_sample[SCALER_AND_MODEL_EXPECTED_FEATURES]
-
-        # 4. It converts the DataFrame to a NumPy array for LIME
-        numpy_sample = training_df_sample_ordered.to_numpy()
-
-        print(f"LIME: Successfully loaded real training sample with shape {numpy_sample.shape}")
+        numpy_sample = np.column_stack(columns)
+        print(f"LIME: Background data ready with shape {numpy_sample.shape}")
         return numpy_sample
 
     except Exception as e:
-        print(f"LIME ERROR: Could not load 'training_data_sample.csv'. LIME will not work. Error: {e}")
+        print(f"LIME ERROR: Could not load 'lime_feature_frequencies.json'. LIME will not work. Error: {e}")
         return None
 
 # THIS IS WHERE THE FUNCTION IS CALLED:
@@ -321,8 +269,6 @@ else:
     lime_explainer = None
 
 
-
-
 # --- Define the sequence of forms for our "slides" ---
 FORMS = [
     ("slide_one", SlideOneForm, "Demographics & Smoking History"),
@@ -347,141 +293,6 @@ def preprocess_input(form_data_dict, model_feature_list, name_map):
 # --- Views ---
 def home(request):
     return render(request, 'predictor/home.html')
-
-
-
-
-
-# def single_prediction_view(request):
-#     if request.method == 'POST':
-#         current_step_index = int(request.POST.get('current_step', 0))
-
-#         if 'previous_step' in request.POST:
-#             if current_step_index > 0:
-#                 form_to_clear_name, _, _ = FORMS[current_step_index - 1]
-#                 if form_to_clear_name in request.session:
-#                     del request.session[form_to_clear_name]
-#             return redirect('predictor:single_prediction')
-
-#         if current_step_index < len(FORMS):
-#             form_name, form_class, _ = FORMS[current_step_index]
-#             form = form_class(request.POST)
-
-#             if form.is_valid():
-#                 request.session[form_name] = form.cleaned_data
-#                 request.session.modified = True
-                
-#                 if 'get_prediction' in request.POST:
-#                     all_form_data, prediction_text, error_message, decoded_user_inputs, lime_explanation_list = {}, None, None, {}, None
-
-#                     for f_name, _, _ in FORMS:
-#                         all_form_data.update(request.session.get(f_name, {}))
-                    
-#                     if len(all_form_data) < len(SCALER_AND_MODEL_EXPECTED_FEATURES):
-#                          error_message = "Not all steps were completed. Please start over."
-#                     else:
-#                         try:
-#                             # Decode user inputs for display first
-#                             for form_field_name, encoded_value in all_form_data.items():
-#                                 choices_list = ALL_CHOICES_MAP.get(form_field_name)
-#                                 decoded_value = str(encoded_value)
-#                                 if choices_list:
-#                                     decoded_value = next((text for val, text in choices_list if str(val) == str(encoded_value)), decoded_value)
-#                                 pretty_feature_name = form_field_name.replace("_", " ").title()
-#                                 decoded_user_inputs[pretty_feature_name] = decoded_value
-                            
-#                             # Prediction Pipeline
-#                             raw_input_df = preprocess_input(all_form_data, SCALER_AND_MODEL_EXPECTED_FEATURES, MODEL_TO_FORM_KEY_MAP)
-#                             instance_for_lime_explanation = raw_input_df.iloc[0].to_numpy().copy()
-                            
-#                             if raw_input_df.isnull().values.any():
-#                                 print("WARNING: NaNs found. Applying generic fillna(0).")
-#                                 raw_input_df.fillna(0, inplace=True)
-                            
-#                             model_input_df = raw_input_df.copy()
-#                             if scaler:
-#                                 scaled_array = scaler.transform(raw_input_df)
-#                                 model_input_df = pd.DataFrame(scaled_array, columns=SCALER_AND_MODEL_EXPECTED_FEATURES)
-                            
-#                             prediction_raw_val = None
-#                             if model and label_encoder:
-#                                 prediction_encoded = model.predict(model_input_df)[0]
-#                                 prediction_raw_val = prediction_encoded
-#                                 prediction_decoded = label_encoder.inverse_transform([prediction_encoded])[0]
-#                                 prediction_text = str(prediction_decoded).replace("_", " ").title()
-
-#                                 # LIME Explanation Generation
-#                                 if lime_explainer is not None and prediction_raw_val is not None:
-#                                     try:
-#                                         def lime_predict_fn_wrapper(numpy_data):
-#                                             df = pd.DataFrame(numpy_data, columns=SCALER_AND_MODEL_EXPECTED_FEATURES)
-#                                             df.fillna(0, inplace=True)
-#                                             return model.predict_proba(scaler.transform(df) if scaler else df)
-
-#                                         predicted_class_idx = np.where(label_encoder.classes_ == prediction_raw_val)[0][0]
-                                        
-#                                         explanation_obj = lime_explainer.explain_instance(
-#                                             data_row=instance_for_lime_explanation, 
-#                                             predict_fn=lime_predict_fn_wrapper,
-#                                             num_features=10, labels=(predicted_class_idx,)
-#                                         )
-#                                         lime_explanation_list = explanation_obj.as_list(label=predicted_class_idx)
-#                                         print(f"LIME Explanation Generated.")
-#                                     except Exception as e_lime_gen:
-#                                         print(f"LIME ERROR during explanation generation: {e_lime_gen}")
-#                             else:
-#                                 error_message = "Model or Label Encoder not loaded on the server."
-#                         except Exception as e:
-#                             error_message = f"An error occurred during prediction: {e}"
-                    
-#                     for f_name, _, _ in FORMS:
-#                         if f_name in request.session: del request.session[f_name]
-
-#                     return render(request, 'predictor/single_prediction.html', {
-#                         'prediction_result_text': prediction_text,
-#                         'decoded_user_inputs': decoded_user_inputs,
-#                         'error_message': error_message,
-#                         'lime_explanation_list': lime_explanation_list,
-#                     })
-
-#                 return redirect('predictor:single_prediction')
-#             else: # Form is not valid
-#                 _, _, current_title = FORMS[current_step_index]
-#                 return render(request, 'predictor/single_prediction.html', {
-#                     'form_list': FORMS, 'current_step': current_step_index,
-#                     'total_steps': len(FORMS), 'current_form': form,
-#                     'current_title': current_title
-#                 })
-#         return redirect('predictor:single_prediction')
-#     else: # GET request
-#         current_step = 0
-#         for i, (form_name, _, _) in enumerate(FORMS):
-#             if form_name not in request.session:
-#                 current_step = i
-#                 break
-#         else:
-#             current_step = len(FORMS)
-        
-#         current_form, current_title = (None, "Confirm & Predict")
-#         if current_step < len(FORMS):
-#             _, current_form_class, current_title = FORMS[current_step]
-#             current_form = current_form_class()
-
-#         return render(request, 'predictor/single_prediction.html', {
-#             'form_list': FORMS, 'current_step': current_step,
-#             'total_steps': len(FORMS), 'current_form': current_form,
-#             'current_title': current_title
-#         })
-
-
-
-
-
-
-
-
-
-
 
 
 # predictor/views.py
@@ -571,6 +382,10 @@ def single_prediction_view(request):
                                         labels=(pred_idx,)
                                     )
                                     lime_list = exp.as_list(label=pred_idx)
+                                    # Raw LIME weights are often tiny (e.g. 0.00001), so also give each
+                                    # feature's share of the total influence, in percent, for display.
+                                    total_weight = sum(abs(w) for _, w in lime_list) or 1.0
+                                    lime_list = [(f, w, 100.0 * abs(w) / total_weight) for f, w in lime_list]
                                     print(f"LIME: explanation list length = {len(lime_list)}, content = {lime_list}")
                                     print("--- LIME Explanation generated successfully. ---")
                                 except Exception as e_lime:
@@ -628,23 +443,6 @@ def single_prediction_view(request):
             'total_steps': len(FORMS), 'current_form': current_form,
             'current_title': current_title
         })
-
-
-
-
-
-
-
-
-
-
-def batch_prediction_view(request):
-    # This is where the complete batch prediction view with visualizations goes.
-    # Please use the final session-based version from our previous interactions.
-    form = BatchPredictionForm()
-    context = {'form': form, 'error_message': "Batch view is ready for implementation."}
-    return render(request, 'predictor/batch_prediction.html', context)
-
 
 
 def batch_prediction_view(request):
